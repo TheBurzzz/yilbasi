@@ -36,7 +36,6 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;tr
 .btn{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700}.btn.pri{background:var(--crim);border-color:var(--crim);color:var(--card)}
 input,select,textarea{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-size:16px}
 .pop{animation:popin .55s cubic-bezier(.2,.8,.2,1)}@keyframes popin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.flash{animation:flash 1.6s ease-out}@keyframes flash{0%,30%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
 pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -809,7 +808,7 @@ let shownTot=0;
 function countTo(el,to){if(RM||Math.abs(to-shownTot)<1){el.textContent=fmt(to)+' TL';shownTot=to;return}const from=shownTot,t0=performance.now();shownTot=to;const f=t=>{const k=Math.min(1,(t-t0)/450),v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=fmt(v)+' TL';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function applyFlash(){
  if(!flashKeys.size)return;let any=false;
- for(const k of flashKeys){const sel=k==='final'?(S.final?'[data-city="'+S.final+'"]':null):'[data-k="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]';const el=sel&&document.querySelector(sel);if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');any=true}}
+ for(const k of flashKeys){const sel=k==='final'?(S.final?'[data-city="'+S.final+'"]':null):'[data-k="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]';if(sel&&document.querySelector(sel))any=true}
  flashKeys.clear();if(any&&!pillLock)toast('Plan az önce güncellendi');
 }
 
