@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yılbaşı Planımız</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="surum" content="d1fc34191885">
+<meta name="surum" content="8f59cc85f4db">
 <meta name="theme-color" content="#8e1028">
 <meta name="description" content="Yeni yılı birlikte planlıyoruz.">
 <meta property="og:type" content="website">
@@ -93,7 +93,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
   <div class="icnt"><span class="s" id="iS">Şamil 0/6</span><span class="v" id="iV">Dilara 0/6</span></div>
   <button class="stepb sam" id="iStep">Bir adım at</button>
   <p class="iwait" id="iWait"></p>
-  <div class="ilinks"><button id="iSwap">Ben Dilara'yım</button><button id="iSkip" hidden>Beklerken sayfaya göz atayım</button></div>
+  <div class="ilinks"><button id="iSkip" hidden>Beklerken sayfaya göz atayım</button></div>
  </div>
  <canvas id="partyCv" aria-hidden="true"></canvas>
 </div>
@@ -142,6 +142,9 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
 .prow{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:8px;align-items:start;margin-top:8px;border-radius:12px}
 .theirs [aria-disabled=true]{cursor:default}.theirs [aria-disabled=true]:active{transform:none}
 .theirs [aria-disabled=true]:not([aria-pressed=true]){opacity:.45}.vr.theirs .seg button:not([aria-pressed=true]):hover{border-color:var(--line)}
+.qoc{display:inline-flex;align-items:center;gap:2px}.opts .qx{min-width:36px;min-height:36px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--mut);font-size:21px;font-weight:600;line-height:1;text-align:center}.opts .qx:hover{background:var(--soft);color:var(--ink)}
+.q .qa{display:inline-block;margin:6px 0 0;min-height:36px;font-size:13.5px}.qaf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.qaf input{flex:1 1 200px;min-width:0;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px}.qaf .btn{min-height:44px}
 .meN{margin:6px 0 2px;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--ink);line-height:1.5}.meN .lnk{min-height:32px;font-size:13px}
 .prow .pn{padding-top:11px;font-size:14px}
 .prow.sam .opts button[aria-pressed=true]{border-color:var(--sam);background:var(--sam);color:var(--card)}
@@ -659,6 +662,8 @@ const QS=[
  {id:'q2',t:'Nasıl bir gece istiyoruz?',o:[['fis','Havai fişek, kalabalık'],['sak','Sakin, romantik bir yemek'],['kar','Kar ve termal kaçamak'],['par','Parti, dans'],['ev','{V}\'nın arkadaşının evinde']]},
  {id:'q3',t:'Kişi başı bütçemiz (yol, otel, gece dahil)',o:[['b5','5 bin TL altı'],['b10','5–10 bin TL'],['b20','10–20 bin TL'],['bx','Fark etmez']]}
 ];
+const QADD=['q1','q2'],QAPH={q1:'Ör. 1 Ocak sabahı',q2:'Ör. Konsere gidelim'},isC=a=>a.slice(0,2)==='c-';
+let qaOpen=null;
 const SC={base:{ist:2,bur:1.5,esk:0,izm:0},'30ak':{bur:2,esk:1,izm:.5},'31sb':{ist:.5,bur:1.5,esk:1,izm:-.5},'31is':{ist:3,bur:-2,esk:-3,izm:-3},
  fis:{ist:2.5,izm:1,esk:.5},sak:{bur:2,ist:.5,izm:.5},kar:{bur:3,esk:1,izm:-1},par:{esk:2.5,ist:2,izm:1},ev:{ist:3,bur:-.5,esk:-.5,izm:-.5},
  b5:{esk:1.5,bur:1,izm:.5},b10:{bur:1,ist:.5,esk:.5,izm:.5},b20:{ist:1,bur:1}};
@@ -750,7 +755,10 @@ function istVar(){const r=o=>o.sam&&o.sev&&o.sam!==o.sev?{v:null,s:true}:{v:o.sa
 function derive(){
  const M=Object.assign({},DBM);for(const k in LOC){if(LOC[k]&&LOC[k].__del)delete M[k];else M[k]=LOC[k]}
  S={skip:false,ans:{sam:{},sev:{}},votes:{},ist:{gece:{sam:null,sev:null},kal:{sam:null,sev:null}},iv:{},alive:ORDER.slice(),final:null,checks:{},decs:{},sto:{},ctodos:[],extras:{},csteps:{},brow:{},bcust:{},notes:[]};
- for(const q of QS)for(const p of ['sam','sev']){let d=M['ans-'+q.id+'-'+p];if(!d&&(q.id!=='q1'||p==='sev'))d=M['ans-'+q.id];let v=d&&d.v;if(typeof v==='string')v=[v];S.ans[p][q.id]=Array.isArray(v)?v.filter(a=>q.o.some(o=>o[0]===a)):[]}
+ S.qo={};for(const k in M){if(k.slice(0,3)!=='qo-')continue;const d=M[k];if(!d||QADD.indexOf(d.q)<0||typeof d.t!=='string'||!d.t.trim())continue;
+  (S.qo[d.q]=S.qo[d.q]||[]).push({key:k,q:d.q,id:'c-'+k.slice(3),t:d.t.trim().replace(/\s+/g,' ').slice(0,60),by:d.by==='sam'||d.by==='sev'?d.by:null,at:+d.at||0})}
+ for(const q in S.qo)S.qo[q].sort((a,b)=>a.at-b.at);
+ for(const q of QS)for(const p of ['sam','sev']){let d=M['ans-'+q.id+'-'+p];if(!d&&(q.id!=='q1'||p==='sev'))d=M['ans-'+q.id];let v=d&&d.v;if(typeof v==='string')v=[v];S.ans[p][q.id]=Array.isArray(v)?v.filter(a=>q.o.some(o=>o[0]===a)||(S.qo[q.id]||[]).some(o=>o.id===a)):[]}
  for(const c of ORDER){S.votes[c]={};for(const p of ['sam','sev']){const d=M['cv-'+c+'-'+p];S.votes[c][p]=d&&(d.v==='olur'||d.v==='olmaz')?d.v:null}}
  for(const q of ['gece','kal'])for(const p of ['sam','sev']){const d=M['ist-'+q+'-'+p];if(d&&IVQ[q].o.some(o=>o[0]===d.v))S.ist[q][p]=d.v}
  S.iv=istVar();
@@ -772,9 +780,10 @@ function derive(){
  for(const c in S.extras)for(const s in S.extras[c])S.extras[c][s].sort(byAt);
  for(const c in S.csteps)S.csteps[c].sort(byAt);for(const c in S.bcust)S.bcust[c].sort(byAt);
  const sc={};for(const c of ORDER)sc[c]=SC.base[c]||0;
- for(const p of ['sam','sev']){const sel=S.ans[p].q1;if(sel.length)for(const c of ORDER)sc[c]+=mean(sel.map(a=>q1eff(p,a,c)))}
+ const kn=(p,q)=>S.ans[p][q].filter(a=>!isC(a));
+ for(const p of ['sam','sev']){const sel=kn(p,'q1');if(sel.length)for(const c of ORDER)sc[c]+=mean(sel.map(a=>q1eff(p,a,c)))}
  if(earlyP('sam')&&earlyP('sev')){sc.bur+=1.5;sc.esk+=.8}
- for(const q of ['q2','q3']){const ps=['sam','sev'].filter(p=>S.ans[p][q].length);if(!ps.length)continue;for(const c of ORDER)sc[c]+=mean(ps.map(p=>mean(S.ans[p][q].map(a=>(SC[a]&&SC[a][c])||0))))}
+ for(const q of ['q2','q3']){const ps=['sam','sev'].filter(p=>kn(p,q).length);if(!ps.length)continue;for(const c of ORDER)sc[c]+=mean(ps.map(p=>mean(kn(p,q).map(a=>(SC[a]&&SC[a][c])||0))))}
  for(const c of ORDER){if(vt(c,'sam')==='olur')sc[c]+=1.2;if(vt(c,'sev')==='olur')sc[c]+=1.2;if(both(c))sc[c]+=.6}
  const alive=ORDER.filter(c=>!elim(c)),pool=alive.length?alive:ORDER;S.alive=alive;
  REC=pool.reduce((b,c)=>sc[c]>sc[b]?c:b,pool[0]);
@@ -873,12 +882,15 @@ function renderMap(){
 const ro=new ResizeObserver(()=>{const w=svg.clientWidth||560;svg.style.setProperty('--u',(560/Math.max(240,w)).toFixed(3));renderMap()});ro.observe(svg);
 
 /* ---------- sorular ve şehirler ---------- */
+function qaHTML(q){if(QADD.indexOf(q)<0||!ME)return '';
+ if(qaOpen===q)return '<form class="qaf" data-qaf="'+q+'"><input id="qaIn-'+q+'" data-draft maxlength="60" autocomplete="off" placeholder="'+QAPH[q]+'" aria-label="Yeni seçenek"><button class="btn pri">Ekle</button><button type="button" class="lnk" data-qax>Vazgeç</button></form>';
+ return '<button class="lnk qa" data-edit data-qadd="'+q+'">+ Seçenek ekle</button>'}
 function renderQs(){
  let h='';
  QS.forEach((q,i)=>{if(i>0&&!anyAns(QS[i-1].id))return;const isNew=!shownQ.has(q.id);shownQ.add(q.id);
-  h+='<div class="q'+(isNew&&i>0&&!first?' pop':'')+'"><h3>'+V(q.t)+'</h3>'+['sam','sev'].map(p=>'<div class="prow '+p+(mine(p)?'':' theirs')+'" data-k="ans-'+q.id+'-'+p+'"'+rowA(p)+'><span class="pn '+(p==='sam'?'sm':'dl')+'">'+WHO[p]+'</span><div class="opts">'+q.o.map(o=>'<button data-edit data-q="'+q.id+'" data-p="'+p+'" data-a="'+o[0]+'" aria-pressed="'+hasP(p,q.id,o[0])+'"'+btnA(p)+'>'+V(o[1])+'</button>').join('')+'</div></div>').join('')+'</div>'});
+  h+='<div class="q'+(isNew&&i>0&&!first?' pop':'')+'"><h3>'+V(q.t)+'</h3>'+['sam','sev'].map(p=>'<div class="prow '+p+(mine(p)?'':' theirs')+'" data-k="ans-'+q.id+'-'+p+'"'+rowA(p)+'><span class="pn '+(p==='sam'?'sm':'dl')+'">'+WHO[p]+'</span><div class="opts">'+q.o.map(o=>'<button data-edit data-q="'+q.id+'" data-p="'+p+'" data-a="'+o[0]+'" aria-pressed="'+hasP(p,q.id,o[0])+'"'+btnA(p)+'>'+V(o[1])+'</button>').join('')+(S.qo[q.id]||[]).map(o=>{const b='<button data-edit data-q="'+q.id+'" data-p="'+p+'" data-a="'+o.id+'" aria-pressed="'+hasP(p,q.id,o.id)+'"'+btnA(p)+'>'+NM(esc(o.t))+'</button>';return o.by===p&&mine(p)?'<span class="qoc">'+b+'<button class="qx" data-edit data-qdel="'+o.key+'" aria-label="'+esc(o.t)+' seçeneğini sil" title="Eklediğin seçeneği sil">×</button></span>':b}).join('')+'</div></div>').join('')+qaHTML(q.id)+'</div>'});
  $('#qs').innerHTML=h;
- const mn=$('#meN');mn.hidden=!ME;if(ME){const ot=ME==='sam'?'sev':'sam';mn.innerHTML='Sen '+NM(WHO[ME])+' olarak seçiyorsun; '+NM(POSS[ot])+' seçeneklerini o işaretleyecek. <button class="lnk" id="meChg" type="button">Kişiyi değiştir</button>'}
+ const mn=$('#meN');mn.hidden=!ME;if(ME){const ot=ME==='sam'?'sev':'sam';mn.innerHTML='Sen '+NM(WHO[ME])+' olarak seçiyorsun; '+NM(POSS[ot])+' seçeneklerini o işaretleyecek.'}
  const st=started(),co=cityOpen(),sg=$('#sug');sg.hidden=!st;if(!st)opened.sug=0;if(st&&!opened.sug){opened.sug=1;if(!first)pop(sg)}
  const any=QS.some(q=>anyAns(q.id)),W=S.final||REC,none=!S.final&&!S.alive.length;
  $('#sugL').textContent=S.final?'Kararımız':none?'Hepsini eledik':(any?'Cevaplarımıza göre öneri':'Şimdilik öneri');
@@ -1223,10 +1235,10 @@ function renderIntro(){
  $('#iS').textContent='Şamil '+g.sam+'/'+GN;$('#iV').textContent='Dilara '+g.sev+'/'+GN;
  $('#introL').textContent=party?'Yeni yılımızın planı açılıyor…':'Aramızdaki yolu ikimiz birlikte kapatınca planımız açılıyor.';
  const b=$('#iStep');b.className='stepb '+me;
- const sk=$('#iSkip'),sw=$('#iSwap'),w=$('#iWait');
- if(party){b.disabled=false;b.textContent='Planımıza geçelim';w.textContent='';sk.hidden=true;sw.hidden=true;
+ const sk=$('#iSkip'),w=$('#iWait');
+ if(party){b.disabled=false;b.textContent='Planımıza geçelim';w.textContent='';sk.hidden=true;
   el.classList.add('met');if(!partyOn){partyOn=true;celebrate();clearTimeout(partyT);partyT=setTimeout(()=>{SEEN=true;saveLS(SEENK,'1');closeIntro()},RM?2600:5400)}return}
- el.classList.remove('met');sw.hidden=false;sw.textContent=ot==='sev'?'Ben Dilara\'yım':'Ben Şamil\'im';
+ el.classList.remove('met');
  if(mine>=GN){b.disabled=true;b.textContent='Senin adımların tamam';sk.hidden=false;
   w.innerHTML=(HERE[ot]?'<i class="here"></i>':'')+esc(nm)+(HERE[ot]?' şu an burada; o da adım atınca buluşuyoruz.':' bekleniyor. Sayfayı açıp o da adım atınca buluşacağız.')}
  else{b.disabled=false;b.textContent=mine?'Bir adım daha':'Bir adım at';sk.hidden=true;
@@ -1254,7 +1266,6 @@ function celebrate(){
   if(e<D)requestAnimationFrame(step);else ctx.clearRect(0,0,W,H)};
  requestAnimationFrame(step)}
 function forgetMe(){ME=null;saveLS(MEK,null);SEEN=false;saveLS(SEENK,null);if(ROOM)try{Promise.resolve(ROOM.presence({me:null})).catch(()=>{})}catch(e){}}
-function changeMe(){ME=null;saveLS(MEK,null);if(ROOM)try{Promise.resolve(ROOM.presence({me:null})).catch(()=>{})}catch(e){}renderAll()}
 function pickMe(v){ME=v;saveLS(MEK,v);if(ROOM)try{Promise.resolve(ROOM.presence({me:v})).catch(()=>{})}catch(e){}renderAll();const b=$('#iStep');if(b&&!b.disabled)b.focus({preventScroll:true})}
 (()=>{if(RM)return;const cv=$('#introSnow'),host=$('#intro'),ctx=cv.getContext&&cv.getContext('2d');if(!ctx)return;
  let W=0,H=0,fl=[];const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -1291,14 +1302,17 @@ document.addEventListener('click',e=>{
  if(ed&&mode==='readonly'&&ed.tagName!=='FORM'){e.preventDefault();toast('Değiştirmek için düzenleme izni gerekiyor');return}
  let b;
  if(b=t.closest('[data-me]')){pickMe(b.dataset.me==='sev'?'sev':'sam');return}
- if(t.closest('#iSwap')){pickMe(ME==='sev'?'sam':'sev');return}
- if(t.closest('#meChg')){changeMe();return}
  if(t.closest('#iSkip')){introSkip=true;renderIntro();return}
  if(t.closest('#iStep')){if(introState()==='party'){SEEN=true;saveLS(SEENK,'1');closeIntro();return}if(!ME)return;const n=S.gm[ME];if(n<GN)put('gm-'+ME,{n:n+1});return}
  if(t.closest('#nextp')){const g=$('#nextp').dataset.go;hidePill();if(g)go(g);return}
  if(b=t.closest('[data-q]')){const q=b.dataset.q,pp=b.dataset.p==='sam'?'sam':'sev',a=b.dataset.a;if(!mine(pp)){toast(lockT(pp));return}const cur=S.ans[pp][q].slice(),i=cur.indexOf(a);if(i>=0)cur.splice(i,1);else cur.push(a);put('ans-'+q+'-'+pp,{v:cur});return}
  if(b=t.closest('[data-vote]')){const c=b.dataset.vote,pp=b.dataset.p==='sam'?'sam':'sev',v=b.dataset.v==='olmaz'?'olmaz':'olur';if(!C[c])return;if(!mine(pp)){toast(lockT(pp));return}const nv=vt(c,pp)===v?null:v;
   if(put('cv-'+c+'-'+pp,nv?{v:nv}:null)){if(nv==='olmaz'&&c!==S.final)toast(C[c].name+' elendi; istersek aşağıdan geri alırız');else if(nv==='olur'&&both(c))toast('İkimiz de '+C[c].name+' olur dedik!')}return}
+ if(b=t.closest('[data-qadd]')){qaOpen=b.dataset.qadd;renderQs();const i=$('#qaIn-'+qaOpen);if(i)i.focus();return}
+ if(t.closest('[data-qax]')){qaOpen=null;renderQs();return}
+ if(b=t.closest('[data-qdel]')){const k=b.dataset.qdel,o=Object.values(S.qo).flat().find(x=>x.key===k);if(!o||!ME||o.by!==ME)return;const ot=ME==='sam'?'sev':'sam';
+  if(hasP(ot,o.q,o.id)){toast(WHO[ot]+' bunu seçti; silmek için önce onun kaldırması lazım');return}
+  if(hasP(ME,o.q,o.id)){put(k,null,true);put('ans-'+o.q+'-'+ME,{v:S.ans[ME][o.q].filter(a=>a!==o.id)})}else put(k,null);toast('Seçenek silindi');return}
  if(b=t.closest('[data-unelim]')){const c=b.dataset.unelim;if(!C[c]||!ME||vt(c,ME)!=='olmaz')return;const o=ME==='sam'?'sev':'sam';put('cv-'+c+'-'+ME,null);toast(vt(c,o)==='olmaz'?'Olmaz oyunu geri aldın; '+WHO[o]+(o==='sam'?' de':' da')+' geri alırsa '+C[c].name+' döner':C[c].name+' geri geldi');return}
  if(b=t.closest('[data-iv]')){const q=b.dataset.iv==='kal'?'kal':'gece',pp=b.dataset.p==='sam'?'sam':'sev',v=b.dataset.v;if(!mine(pp)){toast(lockT(pp));return}if(!IVQ[q].o.some(o=>o[0]===v))return;put('ist-'+q+'-'+pp,S.ist[q][pp]===v?null:{v:v});return}
  if(b=t.closest('[data-final]')){const c=b.dataset.final;if(peek)setView(null);put('final',{city:S.final===c?null:c});return}
@@ -1359,7 +1373,7 @@ function renderSaves(){const L=saveDocs(),w=$('#savesW'),has=L.length>0||hasPlan
   :'<span class="sa"><button class="btn" data-edit data-restore="'+esc(x.key)+'">Geri yükle</button><button class="lnk" data-edit data-savedel="'+esc(x.key)+'">Sil</button></span>')+'</li>').join(''):'<li class="small">Henüz kayıt noktamız yok.</li>'}
 function lastInfo(){let b=null;const M=liveMap();for(const k in M){const d=M[k];if(k==='view'||!d||!d.at)continue;if(!b||d.at>b.at)b=d}return b}
 function showLast(){const L=lastInfo();if(L)svSet('· Son kayıt: '+whenTxt(L.at)+(L.ed&&WHO[L.ed]?' · '+WHO[L.ed]:''))}
-const SECS=[[/^ans-/,'#sorular','Sorular'],[/^(cv-|final$|skipq$)/,'#sehir','Şehir seçimi'],[/^(x-|st-|sto-|ist-)/,'#plan','Gün gün plan'],[/^(check-|td-|dec-)/,'#liste','Yapılacaklar'],[/^(b-|bc-)/,'#butce','Bütçe'],[/^note-/,'#notlar','Notlar']];
+const SECS=[[/^(ans-|qo-)/,'#sorular','Sorular'],[/^(cv-|final$|skipq$)/,'#sehir','Şehir seçimi'],[/^(x-|st-|sto-|ist-)/,'#plan','Gün gün plan'],[/^(check-|td-|dec-)/,'#liste','Yapılacaklar'],[/^(b-|bc-)/,'#butce','Bütçe'],[/^note-/,'#notlar','Notlar']];
 function resumeLater(){let best=null;const M=liveMap();for(const k in M){const d=M[k];if(!d||!d.at)continue;const sc=SECS.find(x=>x[0].test(k));if(sc&&(!best||d.at>best.at))best={at:d.at,sel:sc[1],name:sc[2]}}
  if(!best)return;let n=0;const tryShow=()=>{if(introOpen){if(++n<45)setTimeout(tryShow,1000);return}const el=$(best.sel);if(!el||el.hidden||window.scrollY>200)return;showPill(best.sel,'Kaldığımız yer: '+best.name)};setTimeout(tryShow,1200)}
 function gameReset(){if(mode==='readonly'){toast('Değiştirmek için düzenleme izni gerekiyor');return}
@@ -1394,6 +1408,10 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();if(mo
   if(put('st-'+sid,{city:VIEW,sid:sid,when:wh.slice(0,40),text:tx.slice(0,200),who:$('#nsWho').value,after:$('#nsAfter').value})){$('#nsText').value='';$('#nsWhen').value='';toast('Yeni adım eklendi')}}
  else if(f.id==='tdForm'){const tx=$('#tdText').value.trim();if(!tx){$('#tdText').focus();return}
   if(put('td-'+rid(),{text:tx.slice(0,200),who:$('#tdWho').value,due:$('#tdDue').value||'',done:false})){$('#tdText').value='';$('#tdDue').value=''}}
+ else if(f.dataset.qaf){const q=f.dataset.qaf,inp=f.querySelector('input'),tx=inp.value.trim().replace(/\s+/g,' ').slice(0,60);if(!tx){inp.focus();return}if(!ME||QADD.indexOf(q)<0)return;
+  const low=x=>x.toLocaleLowerCase('tr'),qq=QS.find(x=>x.id===q),ex=qq.o.map(o=>o[1].split('{V}').join('Dilara')).concat((S.qo[q]||[]).map(o=>o.t)).find(x=>low(x)===low(tx));
+  if(ex){toast('Bu seçenek zaten var');inp.focus();return}
+  const id=rid();qaOpen=null;if(put('qo-'+id,{q:q,t:tx,by:ME},true)){put('ans-'+q+'-'+ME,{v:S.ans[ME][q].concat('c-'+id)});toast('Seçenek eklendi')}else renderQs()}
  else if(f.id==='saveForm'){if(takeSave($('#saveName').value,false))$('#saveName').value=''}
  else if(f.id==='noteForm'){const tx=$('#noteText').value.trim();if(!tx){$('#noteText').focus();return}if(put('note-'+rid(),{text:tx.slice(0,600)}))$('#noteText').value=''}
 });
