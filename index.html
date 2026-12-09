@@ -458,6 +458,14 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
 .reset .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}.rconf{flex-basis:100%;background:rgba(0,0,0,.25);padding:14px 16px;border-radius:16px}.rconf p+p{margin-top:10px}
 .rconf .btn.pri{background:#fff;color:#8e1028;border-color:#fff}
 .rnote{flex-basis:100%;font-size:13px;color:#f6dde2;max-width:62ch}
+.saves{margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.18)}.saves h3{font:800 18px/1.3 Manrope,system-ui,sans-serif;margin:0 0 6px;color:#fff}.saves .rnote{margin:0}
+.sf{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.sf input{flex:1 1 220px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.2);color:#fff;padding:0 12px;font:16px Manrope,system-ui,sans-serif}.sf input::placeholder{color:rgba(255,255,255,.6)}
+.sl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sl li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.22)}
+.sl li>span:first-child{display:grid}.sl b{color:#fff}.sl small{color:#f6dde2;font-size:13px}
+.sa{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}.sc{flex-basis:100%;font-size:14px}.sc .btn{margin-top:6px}
+.saves .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}.saves .btn.pri{background:#fff;color:#8e1028;border-color:#fff}.saves .lnk{color:#fff}
 .src summary{cursor:pointer;font:800 clamp(22px,3vw,28px)/1.2 "Playfair Display",Georgia,serif;color:#fff;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}
 .src summary::-webkit-details-marker{display:none}
 .src summary::after{content:"+";font-family:Manrope,sans-serif;font-size:24px;color:var(--gold);transition:transform .25s}
@@ -481,12 +489,18 @@ body.ro [data-edit]{pointer-events:none;opacity:.55}
 </style>
 <footer class="band foot" id="kaynak">
  <div class="wrap">
+  <div class="saves" id="savesW" hidden>
+   <h3>Kayıt noktalarımız</h3>
+   <p class="rnote">Plan her değişiklikte kendiliğinden kaydedilir; aynı bağlantıyı açınca kaldığımız yerden devam ederiz. Bir şeyi değiştirmeden önce şimdiki hali saklamak istersek kayıt noktası alalım; sonra istersek o hale geri döneriz.</p>
+   <form class="sf" id="saveForm"><input id="saveName" maxlength="60" placeholder="Ör. otel kararından önce" aria-label="Kayıt noktasının adı"><button class="btn" data-edit>Kayıt noktası al</button></form>
+   <ul class="sl" id="saveList"></ul>
+  </div>
   <div class="reset" id="resetW" hidden>
    <p>Denemeler bitince:</p>
    <button class="btn" id="gameReset" data-edit>Açılış oyununu baştan başlat</button>
    <button class="btn" id="resetBtn" data-edit>Her şeyi sıfırla</button>
-   <p class="rnote">Oyunu baştan başlatmak yalnızca açılış oyununu ikimiz için de sıfırlar; cevaplar, karar ve planımız olduğu gibi kalır. "Her şeyi sıfırla" ise oyun dahil her şeyi siler. İkisinden sonra da oyuna karakter seçiminden başlarız.</p>
-   <div class="rconf" id="rconf" hidden><p><b>Emin miyiz?</b> İkimizin bütün cevapları, kararımız, eklediğimiz ve düzenlediğimiz adımlar, yapılacaklar, bütçe ve notlar silinir. Bu geri alınamaz.</p><p><button class="btn pri" id="resetYes" data-edit>Evet, hepsini sil</button> <button class="btn" id="resetNo">Vazgeç</button></p></div>
+   <p class="rnote">Oyunu baştan başlatmak yalnızca açılış oyununu ikimiz için de sıfırlar; cevaplar, karar ve planımız olduğu gibi kalır. "Her şeyi sıfırla" ise oyun dahil her şeyi siler ama önce otomatik bir kayıt noktası alır. İkisinden sonra da oyuna karakter seçiminden başlarız.</p>
+   <div class="rconf" id="rconf" hidden><p><b>Emin miyiz?</b> İkimizin bütün cevapları, kararımız, eklediğimiz ve düzenlediğimiz adımlar, yapılacaklar, bütçe ve notlar silinir. Silmeden önce otomatik bir kayıt noktası alınır; istersek yukarıdan geri yükleriz.</p><p><button class="btn pri" id="resetYes" data-edit>Evet, hepsini sil</button> <button class="btn" id="resetNo">Vazgeç</button></p></div>
   </div>
   <details class="src">
    <summary>Kaynaklar ve tarihler</summary>
@@ -751,13 +765,13 @@ async function dbOp(key,data){
  }
  finally{inflight[key]=false;pend=Math.max(0,pend-1);if(!pend)svSet(ok?'· Kaydedildi ✓ '+hhmm():'');if(queued[key]){const q=queued[key];delete queued[key];dbOp(key,q.d)}}
 }
-function put(key,obj){
+function put(key,obj,quiet){
  if(mode==='readonly'){toast('Değiştirmek için düzenleme izni gerekiyor');return false}
  recent[key]=Date.now();
- const data=obj?Object.assign({},obj,{key:key,at:Date.now()}):null;
+ const data=obj?Object.assign({},obj,{key:key,at:Date.now(),ed:ME||null}):null;
  if(mode==='db'){if(data)DBM[key]=data;else delete DBM[key];if(LOC[key]){delete LOC[key];persist()}dbOp(key,data)}
  else{if(data)LOC[key]=data;else if(DBM[key])LOC[key]={__del:1,key:key,at:Date.now()};else delete LOC[key];persist();svSet('· Bu cihaza kaydedildi ✓ '+hhmm())}
- derive();renderAll();return true;
+ if(!quiet){derive();renderAll()}return true;
 }
 function setRO(){mode='readonly';document.body.classList.add('ro');$('#robar').hidden=false;setStatus('warn','Sadece görüntüleme')}
 function setStatus(kind,text){const el=$('#status');el.className='st '+(kind||'');$('#stText').textContent=text;renderSync()}
@@ -1222,7 +1236,7 @@ function restore(k){for(const id in k.st){const el=document.getElementById(id);i
 function renderAll(){
  const k=keep();pillLock=false;
  renderCount();renderQs();renderCities();renderMap();renderPlan();renderTodo();renderBudget();renderNotes();
- $('#resetW').hidden=!(Object.keys(DBM).length||Object.keys(LOC).length);
+ $('#resetW').hidden=!hasPlanData();renderSaves();
  restore(k);
  if(S.final&&S.final!==lastFinal&&!first){confetti();toast('Kararımız: '+C[S.final].name+'!')}
  lastFinal=S.final;scheduleCard();applyFlash();renderIntro();
@@ -1263,6 +1277,10 @@ document.addEventListener('click',e=>{
  if(t.id==='backFinal'){setView(null);return}
  if(t.id==='changeFinal'||t.id==='changeFinal2'){const old=S.final;if(!old)return;setView(old);if(put('final',{city:null})){go('#sehir');toast('Karar açıldı: yeni şehri seçip "Kesinleştir"e basalım')}return}
  if(t.id==='pushLoc'){pushLocal();return}
+ if(b=t.closest('[data-restore]')){openRestore=b.dataset.restore;renderSaves();return}
+ if(t.closest('[data-resno]')){openRestore=null;renderSaves();return}
+ if(b=t.closest('[data-restyes]')){restoreSave(b.dataset.restyes);return}
+ if(b=t.closest('[data-savedel]')){if(put(b.dataset.savedel,null))toast('Kayıt noktası silindi');return}
  if(t.id==='gameReset'){gameReset();return}
  if(t.id==='resetBtn'){$('#rconf').hidden=false;$('#resetNo').focus();return}
  if(t.id==='resetNo'){$('#rconf').hidden=true;return}
@@ -1274,7 +1292,32 @@ document.addEventListener('click',e=>{
 function openDecFor(k){openDec.add(k);renderTodo();const el=document.getElementById('dc-'+k);if(el){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}}}
 function saveDec(k){const el=document.getElementById('dc-'+k);if(!el)return;const v=el.value.trim().slice(0,300);openDec.delete(k);
  if(v===(S.decs[k]||'')){renderTodo();return}put('dec-'+k,v?{text:v}:null);if(v)toast('Kararımız kaydedildi')}
-let resetKeys=null;
+let resetKeys=null,openRestore=null;
+function liveMap(){const M=Object.assign({},DBM);for(const k in LOC){if(LOC[k]&&LOC[k].__del)delete M[k];else M[k]=LOC[k]}return M}
+const isSave=k=>k.startsWith('yedek-'),notPlan=k=>isSave(k)||k.startsWith('gm-')||k==='view';
+const hasPlanData=()=>Object.keys(liveMap()).some(k=>!isSave(k)&&k!=='view');
+function whenTxt(t){const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),df=Math.round((day(n)-day(d))/864e5),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ return df===0?'bugün '+hm:df===1?'dün '+hm:d.getDate()+' '+AYU[d.getMonth()].slice(0,3)+' '+hm}
+function saveDocs(){const M=liveMap();return Object.keys(M).filter(isSave).map(k=>Object.assign({},M[k],{key:k})).sort((a,b)=>(b.at||0)-(a.at||0))}
+function takeSave(name,auto){const M=liveMap(),data={};for(const k in M)if(!notPlan(k))data[k]=M[k];const n=Object.keys(data).length;
+ if(!n){if(!auto)toast('Saklanacak bir şey yok');return false}
+ const ok=put('yedek-'+rid(),{ad:String(name||'').trim().slice(0,60)||'Kayıt noktası',json:JSON.stringify(data),n:n,auto:!!auto});
+ if(ok){const L=saveDocs();let over=L.length-15;if(over>0){const cand=L.slice().reverse().sort((a,b)=>(b.auto?1:0)-(a.auto?1:0));for(const x of cand){if(over--<=0)break;put(x.key,null)}}if(!auto)toast('Kayıt noktası alındı')}
+ return ok}
+function restoreSave(key){const sv=liveMap()[key];if(!sv)return;let data;try{data=JSON.parse(sv.json||'{}')}catch(e){toast('Bu kayıt noktası okunamadı');return}
+ openRestore=null;takeSave('Geri yüklemeden önce',true);const M=liveMap();
+ for(const k in M)if(!notPlan(k)&&!(k in data))put(k,null,true);
+ for(const k in data){if(notPlan(k)||!data[k]||typeof data[k]!=='object')continue;const d=Object.assign({},data[k]);delete d.key;delete d.at;delete d.ed;put(k,d,true)}
+ derive();renderAll();toast('Plan "'+(sv.ad||'kayıt noktası')+'" haline döndü');go('#top')}
+function renderSaves(){const L=saveDocs(),w=$('#savesW'),has=L.length>0||hasPlanData();w.hidden=!has;if(!has)return;
+ $('#saveList').innerHTML=L.length?L.map(x=>'<li data-k="'+esc(x.key)+'"><span><b>'+esc(x.ad||'Kayıt noktası')+'</b><small>'+esc(whenTxt(x.at||Date.now()))+(x.ed&&WHO[x.ed]?' · '+WHO[x.ed]:'')+(x.auto?' · otomatik':'')+'</small></span>'+
+  (openRestore===x.key?'<span class="sc"><b>Plan bu hale dönsün mü?</b> Şimdiki hali de otomatik saklanır.<br><button class="btn pri" data-edit data-restyes="'+esc(x.key)+'">Evet, geri yükle</button> <button class="btn" data-resno>Vazgeç</button></span>'
+  :'<span class="sa"><button class="btn" data-edit data-restore="'+esc(x.key)+'">Geri yükle</button><button class="lnk" data-edit data-savedel="'+esc(x.key)+'">Sil</button></span>')+'</li>').join(''):'<li class="small">Henüz kayıt noktamız yok.</li>'}
+function lastInfo(){let b=null;const M=liveMap();for(const k in M){const d=M[k];if(k==='view'||!d||!d.at)continue;if(!b||d.at>b.at)b=d}return b}
+function showLast(){const L=lastInfo();if(L)svSet('· Son kayıt: '+whenTxt(L.at)+(L.ed&&WHO[L.ed]?' · '+WHO[L.ed]:''))}
+const SECS=[[/^ans-/,'#sorular','Sorular'],[/^(cv-|final$|skipq$)/,'#sehir','Şehir seçimi'],[/^(x-|st-|sto-|ist-)/,'#plan','Gün gün plan'],[/^(check-|td-|dec-)/,'#liste','Yapılacaklar'],[/^(b-|bc-)/,'#butce','Bütçe'],[/^note-/,'#notlar','Notlar']];
+function resumeLater(){let best=null;const M=liveMap();for(const k in M){const d=M[k];if(!d||!d.at)continue;const sc=SECS.find(x=>x[0].test(k));if(sc&&(!best||d.at>best.at))best={at:d.at,sel:sc[1],name:sc[2]}}
+ if(!best)return;let n=0;const tryShow=()=>{if(introOpen){if(++n<45)setTimeout(tryShow,1000);return}const el=$(best.sel);if(!el||el.hidden||window.scrollY>200)return;showPill(best.sel,'Kaldığımız yer: '+best.name)};setTimeout(tryShow,1200)}
 function gameReset(){if(mode==='readonly'){toast('Değiştirmek için düzenleme izni gerekiyor');return}
  forgetMe();introSkip=false;lastG=null;partyOn=false;clearTimeout(partyT);
  const a=put('gm-sam',null),b=put('gm-sev',null);if(a||b)toast('Açılış oyunu baştan başladı')}
@@ -1283,8 +1326,9 @@ function setView(c){c=C[c]?c:null;if(mode==='readonly'){peekLocal=c;derive();ren
 function resetView(){forgetMe();peek=null;peekLocal=null;skipQ=false;introSkip=false;lastG=null;partyOn=false;clearTimeout(partyT);lastElim=new Set();cardSig='';openAdd.clear();openDec.clear();openEdit.clear();shownQ.clear();for(const k in opened)delete opened[k];lastFinal=null;hidePill()}
 async function resetAll(){
  if(mode==='readonly'){toast('Sıfırlamak için düzenleme izni gerekiyor');return}
- $('#rconf').hidden=true;hidePill();const keys=Object.keys(DBM);
- LOC={};persist();DBM={};resetKeys=new Set(keys);
+ $('#rconf').hidden=true;hidePill();takeSave('Sıfırlamadan önce',true);const keys=Object.keys(DBM).filter(k=>!isSave(k));
+ const keepD={},keepL={};for(const k in DBM)if(isSave(k))keepD[k]=DBM[k];for(const k in LOC)if(isSave(k))keepL[k]=LOC[k];
+ LOC=keepL;persist();DBM=keepD;resetKeys=new Set(keys);
  resetView();
  for(const k of keys)recent[k]=Date.now();
  first=true;derive();renderAll();first=false;toast('Her şey sıfırlandı');go('#top');
@@ -1306,6 +1350,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();if(mo
   if(put('st-'+sid,{city:VIEW,sid:sid,when:wh.slice(0,40),text:tx.slice(0,200),who:$('#nsWho').value,after:$('#nsAfter').value})){$('#nsText').value='';$('#nsWhen').value='';toast('Yeni adım eklendi')}}
  else if(f.id==='tdForm'){const tx=$('#tdText').value.trim();if(!tx){$('#tdText').focus();return}
   if(put('td-'+rid(),{text:tx.slice(0,200),who:$('#tdWho').value,due:$('#tdDue').value||'',done:false})){$('#tdText').value='';$('#tdDue').value=''}}
+ else if(f.id==='saveForm'){if(takeSave($('#saveName').value,false))$('#saveName').value=''}
  else if(f.id==='noteForm'){const tx=$('#noteText').value.trim();if(!tx){$('#noteText').focus();return}if(put('note-'+rid(),{text:tx.slice(0,600)}))$('#noteText').value=''}
 });
 
@@ -1342,13 +1387,13 @@ async function connect(){
   if(loaded&&typeof snap.docChanges==='function'){for(const ch of snap.docChanges()){const k=ch.doc.id;if(Date.now()-(recent[k]||0)>4000)flashKeys.add(k);if(ch.type==='removed'&&(k==='gm-sam'||k==='gm-sev'))gmGone=true}}
   if(gmGone&&ME)forgetMe();
   loaded=true;
-  const hadDocs=Object.keys(DBM).length>0;
+  const hadDocs=Object.keys(DBM).some(k=>!isSave(k)&&k!=='view');
   const m={};for(const ds of snap.docs){if(resetKeys&&resetKeys.has(ds.id))continue;const v=ds.data();if(v)m[ds.id]=v}DBM=m;
-  if(wasLoaded&&hadDocs&&!snap.docs.length&&!resetKeys&&!Object.keys(LOC).length){resetView();first=true;derive();renderAll();first=false;return}
+  if(wasLoaded&&hadDocs&&!snap.docs.some(ds=>!isSave(ds.id)&&ds.id!=='view')&&!resetKeys&&!Object.keys(LOC).length){resetView();first=true;derive();renderAll();first=false;return}
   if(mode==='wait'||mode==='local'){if(canW===false)setRO();else mode='db'}
   if(mode==='db')setStatus('ok','Ortak kayıt açık');
   const pp=PK;derive();
-  if(!wasLoaded){first=true;renderAll();first=false}else{renderAll();const vw=DBM.view;if(PK&&PK!==pp&&vw&&vw.by!==TAB)toast('Birlikte bakıyoruz: '+C[PK].name)}
+  if(!wasLoaded){first=true;renderAll();first=false;if(!pend)showLast();resumeLater()}else{renderAll();if(!pend)showLast();const vw=DBM.view;if(PK&&PK!==pp&&vw&&vw.by!==TAB)toast('Birlikte bakıyoruz: '+C[PK].name)}
  },err=>{clearTimeout(stTimer);if(mode!=='readonly')mode='local';setStatus('warn','Ortak kayıt bağlantısı kesildi; değişiklikler bu cihazda tutuluyor')});
 }
 connect();
