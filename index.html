@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yılbaşı Planımız</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="surum" content="8f59cc85f4db">
+<meta name="surum" content="7abe76c4a4ae">
 <meta name="theme-color" content="#8e1028">
 <meta name="description" content="Yeni yılı birlikte planlıyoruz.">
 <meta property="og:type" content="website">
@@ -163,7 +163,6 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
    </div>
    <div class="count" aria-live="polite">
     <div><span class="num" id="cdNye">22</span><small id="cdNyeL">gün sonra<br>yılbaşı</small></div>
-    <div><span class="num" id="cdDec">2</span><small id="cdDecL">gün içinde karar<br>(11 Aralık Cuma)</small></div>
    </div>
   </div>
   <div class="stage">
@@ -1013,8 +1012,8 @@ function renderPlan(){
 function todos(c){const N=C[c].name;return [
  {id:'is',t:'{V}\'nın 30–31 Aralık\'ta işten çıkış saati netleşsin',w:'sev',due:[2026,12,10]},
  {id:'kuzen',t:c==='ist'?'Şamil\'in kuzenine soralım: yılbaşı planı, çanta bırakma, 1 Ocak gecesi kalma':'Şamil\'in kuzeniyle konuşalım (İstanbul\'u seçersek önemli)',w:'sam',due:[2026,12,10]},
- c==='ist'&&S.iv.gece!=='dis'&&{id:'arkadas',t:'{V} arkadaşına sorsun: yılbaşı planı ne, ikimiz gelsek uygun mu'+(S.iv.ark?', gece kalabilir miyiz':''),w:'sev',due:[2026,12,11]},
- {id:'karar',t:'Şehre karar verip "Kesinleştir"e basalım',w:'both',due:[2026,12,11]},
+ c==='ist'&&S.iv.gece!=='dis'&&{id:'arkadas',t:'{V} arkadaşına sorsun: yılbaşı planı ne, ikimiz gelsek uygun mu'+(S.iv.ark?', gece kalabilir miyiz':''),w:'sev'},
+ {id:'karar',t:'Şehre karar verip "Kesinleştir"e basalım',w:'both'},
  c!=='izm'&&{id:'gidisS',t:'Şamil\'in bileti: 30 Aralık akşamı İzmir → '+N,w:'sam',due:[2026,12,12]},
  c!=='ist'&&{id:'gidisV',t:c==='esk'?'{V}\'nın YHT bileti: İstanbul → Eskişehir (satışa açıldığı gün)':'{V}\'nın bileti: İstanbul → '+N,w:'sev',due:[2026,12,12]},
  {id:'otel',t:c==='ist'&&S.iv.ark?'Yedek otel: arkadaşın evi olmazsa diye ücretsiz iptalli bir otel bakalım':'Otel: ücretsiz iptalli ayırtalım ('+C[c].nights+' gece). Kutlama istiyorsak alkolsüz konseptli otel seçmeyelim.',w:'both',due:[2026,12,12]},
@@ -1276,10 +1275,8 @@ function pickMe(v){ME=v;saveLS(MEK,v);if(ROOM)try{Promise.resolve(ROOM.presence(
 
 /* ---------- genel ---------- */
 function renderCount(){
- const n=dd(2026,12,31),k=dd(2026,12,11);
+ const n=dd(2026,12,31);
  if(n>0){$('#cdNye').textContent=n;$('#cdNyeL').innerHTML='gün sonra<br>yılbaşı'}else if(n===0){$('#cdNye').textContent='Bugün';$('#cdNyeL').innerHTML='yılbaşı!<br>&nbsp;'}else{$('#cdNye').textContent='2027';$('#cdNyeL').innerHTML='mutlu<br>yıllar!'}
- if(S.final){$('#cdDec').textContent='✓';$('#cdDecL').innerHTML='kararımız:<br>'+C[S.final].name}
- else if(k>0){$('#cdDec').textContent=k;$('#cdDecL').innerHTML='gün içinde karar<br>(11 Aralık Cuma)'}else{$('#cdDec').textContent='0';$('#cdDecL').innerHTML='karar günü<br>'+(k===0?'bugün':'geçti')}
 }
 let dayKey=today().getTime();
 const dayTimer=setInterval(()=>{const t=today().getTime();if(t!==dayKey){dayKey=t;renderAll()}},60000);
